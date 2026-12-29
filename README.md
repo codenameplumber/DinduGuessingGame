@@ -1,24 +1,35 @@
 # Guess the Number
 
 A number guessing game. The page is HTML, CSS and a little JavaScript, and
-**Python is the engine**: it picks the secret number, checks every guess and
-keeps the rules. The secret never reaches the browser until the round is over.
+**Python is the engine**: `game.py` picks the secret number, checks every guess
+and keeps the rules.
 
-## How to play
+## Play online (no install)
+
+The game runs straight from GitHub Pages. The page downloads Python into the
+browser ([Pyodide](https://pyodide.org)) and runs the same `game.py` there, so
+the player needs nothing installed, only an internet connection.
+
+To switch the link on for this repository:
+
+1. On GitHub, open **Settings**, then **Pages**.
+2. Under **Branch**, pick `main` and the `/ (root)` folder, then **Save**.
+3. After a minute the game is live at `https://YOUR-USERNAME.github.io/YOUR-REPO/`.
+
+Send that link to anyone. The first load takes a few seconds while Python starts.
+
+## Play on your own computer
 
 You need [Python 3.8 or newer](https://www.python.org/downloads/). Nothing else to install.
 
-1. Download this project (green **Code** button, then **Download ZIP**, and unzip it), or clone it.
-2. Open a terminal in the project folder.
-3. Run:
+```
+python app.py
+```
 
-   ```
-   python app.py
-   ```
-
-   On Mac or Linux, use `python3 app.py`.
-
-4. Your browser opens the game at `http://127.0.0.1:8000`. Press `Ctrl+C` in the terminal to stop.
+On Mac or Linux, use `python3 app.py`. Your browser opens the game at
+`http://127.0.0.1:8000`. Here Python runs as a small server, so the secret
+number never reaches the browser until the round is over, and it works offline.
+Press `Ctrl+C` in the terminal to stop.
 
 Prefer the terminal? Run `python game.py` to play without the browser.
 
@@ -37,10 +48,10 @@ Your best score for each level is saved in your browser.
 
 ## What is in here
 
-| File                | What it does                                              |
-| ------------------- | --------------------------------------------------------- |
-| `game.py`           | The engine: secret number, checking guesses, win and lose |
-| `app.py`            | A small web server that links the page to the engine      |
-| `static/index.html` | The page                                                  |
-| `static/style.css`  | The design                                                |
-| `static/script.js`  | Sends guesses to Python and draws the answers             |
+| File         | What it does                                                   |
+| ------------ | -------------------------------------------------------------- |
+| `game.py`    | The engine: secret number, checking guesses, win and lose      |
+| `app.py`     | A small web server for playing on your own computer            |
+| `index.html` | The page                                                       |
+| `style.css`  | The design                                                     |
+| `script.js`  | Sends guesses to Python (server or in-browser) and draws the answers |

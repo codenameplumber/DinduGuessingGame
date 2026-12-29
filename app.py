@@ -5,7 +5,7 @@ Start the game with:
     python app.py
 
 It needs nothing except Python 3.8 or newer: no packages to install.
-The server shows the page from the "static" folder and answers the page's
+The server shows the page (index.html, style.css, script.js) and answers the page's
 guesses using the engine in game.py.
 """
 
@@ -21,7 +21,7 @@ from game import DIFFICULTIES, Game
 
 HOST = "127.0.0.1"
 PORT = 8000
-STATIC = Path(__file__).resolve().parent / "static"
+ROOT = Path(__file__).resolve().parent
 MAX_GAMES = 500  # old rounds are dropped past this, so memory stays small
 
 FILES = {
@@ -41,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Not found."})
             return
         name, content_type = FILES[path]
-        body = (STATIC / name).read_bytes()
+        body = (ROOT / name).read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))

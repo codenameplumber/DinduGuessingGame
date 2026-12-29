@@ -13,21 +13,97 @@ let gameId = null;
 let level = localStorage.getItem("level") || "medium";
 let busy = false;
 
-async function post(url, body) {
-  const response = await fetch(url, {
+// ---------- two ways to reach the Python engine ----------
+//
+// 1. "server":  python app.py is running, so guesses go to it.
+// 2. "browser": the page is on GitHub Pages (no server), so the very same
+//               game.py is loaded and run inside the browser with Pyodide.
+
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+let mode = null; // "server" or "browser"
+let python = null;
+
+const BRIDGE = `
+import json
+from game import Game
+
+_game = None
+
+def new_game(difficulty):
+    global _game
+    _game = Game(difficulty)
+    return json.dumps({"game_id": "browser", **_game.state()})
+
+def make_guess(number):
+    try:
+        hint = _game.guess(number)
+    except ValueError as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps({"hint": hint, **_game.state()})
+`;
+
+async function serverCall(path, body) {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  const type = response.headers.get("Content-Type") || "";
+  if (!type.includes("application/json")) throw new TypeError("No game server here.");
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Something went wrong.");
   return data;
 }
 
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = src;
+    tag.onload = resolve;
+    tag.onerror = () => reject(new Error("Could not load Python."));
+    document.head.appendChild(tag);
+  });
+}
+
+async function startBrowserPython() {
+  $("brief").textContent = "Starting Python in your browser…";
+  await loadScript(PYODIDE + "pyodide.js");
+  python = await loadPyodide({ indexURL: PYODIDE });
+  const source = await fetch("game.py");
+  if (!source.ok) throw new Error("Could not load game.py.");
+  python.FS.writeFile("game.py", await source.text());
+  python.runPython(BRIDGE);
+}
+
+function browserCall(path, body) {
+  const text = path === "api/new"
+    ? python.globals.get("new_game")(body.difficulty)
+    : python.globals.get("make_guess")(body.guess);
+  const data = JSON.parse(text);
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+async function post(path, body) {
+  if (mode === null) {
+    try {
+      const data = await serverCall(path, body);
+      mode = "server";
+      return data;
+    } catch (error) {
+      // A TypeError means there is no server (network error or a static host).
+      if (!(error instanceof TypeError)) throw error;
+      await startBrowserPython();
+      mode = "browser";
+    }
+  }
+  return mode === "server" ? serverCall(path, body) : browserCall(path, body);
+}
+
 async function newGame() {
   errorEl.textContent = "";
   try {
-    const state = await post("/api/new", { difficulty: level });
+    const state = await post("api/new", { difficulty: level });
     gameId = state.game_id;
     $("brief").textContent =
       `I'm thinking of a number from ${state.low} to ${state.high}. ` +
@@ -41,7 +117,7 @@ async function newGame() {
     input.focus();
   } catch (error) {
     $("brief").textContent =
-      "Can't reach the Python server. Run python app.py and reload.";
+      "Python could not start. Check your internet connection and reload.";
   }
 }
 
@@ -180,7 +256,7 @@ form.addEventListener("submit", async (event) => {
   busy = true;
   errorEl.textContent = "";
   try {
-    const state = await post("/api/guess", { game_id: gameId, guess });
+    const state = await post("api/guess", { game_id: gameId, guess });
     if (state.hint !== "correct") addTick(state, guess);
     render(state, state.hint);
     input.value = "";
