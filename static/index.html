@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guess the Number</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="game" id="game" data-status="playing">
+    <header class="top">
+      <h1>Guess the<br>Number</h1>
+      <div class="levels" role="group" aria-label="Difficulty">
+        <button type="button" class="level" data-level="easy">Easy</button>
+        <button type="button" class="level" data-level="medium">Medium</button>
+        <button type="button" class="level" data-level="hard">Hard</button>
+      </div>
+    </header>
+
+    <p class="brief" id="brief">Loading the game…</p>
+
+    <section class="hint" aria-live="polite">
+      <span class="hint-arrow" id="hintArrow" aria-hidden="true">?</span>
+      <div>
+        <p class="hint-word" id="hintWord">Make a guess</p>
+        <p class="hint-note" id="hintNote">&nbsp;</p>
+      </div>
+    </section>
+
+    <section class="range" aria-label="Where the number can still be">
+      <div class="track" id="track">
+        <div class="window" id="window"></div>
+      </div>
+      <div class="range-ends">
+        <span id="knownLow">1</span>
+        <span class="range-label">still possible</span>
+        <span id="knownHigh">100</span>
+      </div>
+    </section>
+
+    <form class="entry" id="form" autocomplete="off">
+      <label class="sr-only" for="guess">Your guess</label>
+      <input id="guess" name="guess" type="number" inputmode="numeric" placeholder="?" required>
+      <button type="submit" id="submit">Guess</button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+
+    <section class="status">
+      <div>
+        <p class="label">Attempts left</p>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="best">
+        <p class="label">Best on this level</p>
+        <p class="best-value" id="best">–</p>
+      </div>
+    </section>
+
+    <section class="history">
+      <p class="label">Your guesses</p>
+      <ol class="chips" id="chips"></ol>
+    </section>
+
+    <button type="button" class="again" id="again">Play again</button>
+
+    <footer>The secret number lives in Python. This page only asks it questions.</footer>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>
